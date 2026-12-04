@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="description" content="Private, offline daily recovery calendar." />
+
+  <!-- iOS & Android PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Calendar" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <title>Recovery Calendar</title>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Header -->
+    <header class="top-bar">
+      <h1 class="app-title">Calendar</h1>
+      <button id="settings-btn" class="icon-btn subtle" type="button" aria-label="Open settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Real-Time Counters: Week (Sun-Sat), Month, Year -->
+    <section class="counters-grid" aria-label="Recovery totals">
+      <article class="counter-card">
+        <div class="counter-head">
+          <span class="counter-label">Week</span>
+          <span id="week-range" class="counter-sub"></span>
+        </div>
+        <div class="counter-values">
+          <div class="stat clear"><span id="week-clear">0</span><small>Clear</small></div>
+          <div class="stat half"><span id="week-half">0</span><small>Half</small></div>
+          <div class="stat full"><span id="week-full">0</span><small>Full</small></div>
+        </div>
+      </article>
+
+      <article class="counter-card">
+        <div class="counter-head">
+          <span class="counter-label">Month</span>
+          <span id="month-range" class="counter-sub"></span>
+        </div>
+        <div class="counter-values">
+          <div class="stat clear"><span id="month-clear">0</span><small>Clear</small></div>
+          <div class="stat half"><span id="month-half">0</span><small>Half</small></div>
+          <div class="stat full"><span id="month-full">0</span><small>Full</small></div>
+        </div>
+      </article>
+
+      <article class="counter-card">
+        <div class="counter-head">
+          <span class="counter-label">Year</span>
+          <span id="year-range" class="counter-sub"></span>
+        </div>
+        <div class="counter-values">
+          <div class="stat clear"><span id="year-clear">0</span><small>Clear</small></div>
+          <div class="stat half"><span id="year-half">0</span><small>Half</small></div>
+          <div class="stat full"><span id="year-full">0</span><small>Full</small></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Monthly Calendar -->
+    <main class="calendar-card">
+      <div class="calendar-nav">
+        <button id="prev-month" class="icon-btn" type="button" aria-label="Previous month">&#8249;</button>
+        <div class="month-center">
+          <h2 id="calendar-title"></h2>
+          <button id="today-btn" class="today-btn" type="button">Today</button>
+        </div>
+        <button id="next-month" class="icon-btn" type="button" aria-label="Next month">&#8250;</button>
+      </div>
+
+      <div class="weekdays" aria-hidden="true">
+        <span>Sun</span>
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+      </div>
+
+      <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Monthly calendar"></div>
+
+      <div class="legend" aria-label="Color key">
+        <span class="legend-item"><i class="dot clear"></i>Clear</span>
+        <span class="legend-item"><i class="dot half"></i>Half</span>
+        <span class="legend-item"><i class="dot full"></i>Full</span>
+        <span id="mode-hint" class="legend-hint">Tap to cycle</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Day Selector Sheet (used in Multi-Entry mode or when inspecting a multi-entry day) -->
+  <div id="day-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="day-sheet-title">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <div>
+          <h3 id="day-sheet-title">Date</h3>
+          <p id="day-sheet-subtitle" class="sheet-sub"></p>
+        </div>
+        <button id="close-day-sheet" class="icon-btn small" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="day-slots" class="slot-row" aria-label="Logged entries for this day"></div>
+
+      <div class="picker-actions">
+        <button class="pick-btn clear" type="button" data-pick="clear">Clear</button>
+        <button class="pick-btn half" type="button" data-pick="half">Half</button>
+        <button class="pick-btn full" type="button" data-pick="full">Full</button>
+      </div>
+
+      <div class="sheet-footer">
+        <button id="clear-day-btn" class="text-btn danger" type="button">Clear Day</button>
+        <button id="done-day-btn" class="secondary-btn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Local Backup Sheet -->
+  <div id="settings-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3 id="settings-title">Settings</h3>
+        <button id="close-settings" class="icon-btn small" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy">
+          <label for="multi-toggle" class="setting-name">Up to 3 selections per day</label>
+          <p class="setting-desc">Off by default (1 tap cycles Clear, Half, Full). Turning off keeps existing multi-entry days intact.</p>
+        </div>
+        <label class="switch">
+          <input id="multi-toggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="backup-section">
+        <div class="setting-copy">
+          <span class="setting-name">Local Backup</span>
+          <p class="setting-desc">Data is stored only on this device. Export a JSON copy before switching phones or clearing browser data.</p>
+        </div>
+        <div class="backup-actions">
+          <button id="export-btn" class="secondary-btn" type="button">Export Backup</button>
+          <button id="import-btn" class="secondary-btn" type="button">Import Backup</button>
+          <input id="import-file" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <p id="backup-feedback" class="feedback-text hidden" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
